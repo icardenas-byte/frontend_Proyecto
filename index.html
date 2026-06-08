@@ -1,0 +1,29 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>LogiTrans Express - Dashboard</title>
+    <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+    <nav class="navbar">
+        <div class="navbar-container">
+            <div class="navbar-brand">🚚 LogiTrans Express</div>
+            <ul class="navbar-menu">
+                <li><a href="#" onclick="app.loadModule('dashboard')">Dashboard</a></li>
+                <li><a href="#" onclick="app.loadModule('conductores')">Conductores</a></li>
+                <li><a href="#" onclick="app.loadModule('vehiculos')">Vehículos</a></li>
+                <li><a href="#" onclick="app.loadModule('rutas')">Rutas</a></li>
+                <li><a href="#" onclick="app.loadModule('viajes')">Viajes</a></li>
+                <li><a href="#" onclick="logout()" class="logout">Logout</a></li>
+            </ul>
+        </div>
+    </nav>
+    <div class="container">
+        <div id="content"></div>
+    </div>
+    <script src="js/api/api-client.js"></script>
+    <script src="js/app.js"></script>
+</body>
+</html>
