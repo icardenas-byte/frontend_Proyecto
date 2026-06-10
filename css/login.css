@@ -1,0 +1,139 @@
+@import url('https://fonts.googleapis.com/css2?family=Orbitron:wght@400;700&display=swap');
+
+body {
+    margin: 0;
+    padding: 0;
+    font-family: 'Orbitron', sans-serif;
+    background: radial-gradient(circle at top, #1a0033, #000);
+    height: 100vh;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    overflow: hidden;
+    color: #fff;
+}
+
+body::before {
+    content: "";
+    position: absolute;
+    width: 200%;
+    height: 200%;
+    background: repeating-linear-gradient(
+        45deg,
+        rgba(138, 43, 226, 0.1) 0px,
+        rgba(138, 43, 226, 0.1) 2px,
+        transparent 2px,
+        transparent 20px
+    );
+    animation: moveGrid 10s linear infinite;
+    z-index: -1;
+}
+
+@keyframes moveGrid {
+    from { transform: translateY(0); }
+    to { transform: translateY(-200px); }
+}
+
+.login-container {
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    width: 100%;
+}
+
+.login-box {
+    background: rgba(0, 0, 0, 0.7);
+    padding: 40px;
+    border-radius: 15px;
+    width: 380px;
+    text-align: center;
+    border: 2px solid #6a00ff;
+    box-shadow: 0 0 25px #6a00ff, 0 0 45px #009dff inset;
+    animation: fadeIn 1s ease;
+}
+
+.login-box::before {
+    content: "";
+    display: block;
+    width: 120px;
+    height: 120px;
+    margin: 0 auto 15px;
+    background: url('https://cdn-icons-png.flaticon.com/512/2983/2983788.png') no-repeat center/contain;
+    filter: drop-shadow(0 0 10px #009dff);
+}
+
+.login-box h1 {
+    font-size: 28px;
+    color: #9d4dff;
+    text-shadow: 0 0 10px #9d4dff;
+}
+
+.login-box p {
+    font-size: 14px;
+    color: #00c8ff;
+    margin-bottom: 25px;
+    text-shadow: 0 0 8px #00c8ff;
+}
+
+.form-group {
+    text-align: left;
+    margin-bottom: 20px;
+}
+
+.form-group label {
+    font-size: 14px;
+    color: #9d4dff;
+    text-shadow: 0 0 6px #9d4dff;
+}
+
+.form-group input {
+    width: 100%;
+    padding: 12px;
+    margin-top: 5px;
+    border-radius: 8px;
+    border: 1px solid #6a00ff;
+    background: #0a0a0a;
+    color: #fff;
+    font-size: 15px;
+    transition: 0.3s ease;
+    box-shadow: 0 0 10px #6a00ff55;
+}
+
+.form-group input:focus {
+    border-color: #00c8ff;
+    box-shadow: 0 0 15px #00c8ff;
+    outline: none;
+}
+
+.btn-login {
+    width: 100%;
+    padding: 12px;
+    background: linear-gradient(90deg, #6a00ff, #009dff);
+    border: none;
+    border-radius: 8px;
+    color: #fff;
+    font-size: 16px;
+    cursor: pointer;
+    margin-top: 10px;
+    text-transform: uppercase;
+    letter-spacing: 1px;
+    box-shadow: 0 0 15px #6a00ff;
+    transition: 0.3s ease;
+}
+
+.btn-login:hover {
+    box-shadow: 0 0 25px #009dff, 0 0 35px #6a00ff inset;
+    transform: scale(1.05);
+}
+
+.error-message {
+    margin-top: 15px;
+    color: #ff0066;
+    text-shadow: 0 0 10px #ff0066;
+    font-size: 14px;
+}
+
+@keyframes fadeIn {
+    from { opacity: 0; transform: translateY(20px); }
+    to { opacity: 1; transform: translateY(0); }
+}
