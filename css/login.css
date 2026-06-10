@@ -58,7 +58,7 @@ body::before {
     width: 120px;
     height: 120px;
     margin: 0 auto 15px;
-    background: url('https://cdn-icons-png.flaticon.com/512/2983/2983788.png') no-repeat center/contain;
+    background: url('../IMG/logo.png') no-repeat center/contain;
     filter: drop-shadow(0 0 10px #009dff);
 }
 
