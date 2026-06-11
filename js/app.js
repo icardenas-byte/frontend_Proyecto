@@ -354,14 +354,14 @@ await api.post(
 'conductores',
 '/api/conductores',
 {
-    nombres:nombres.value,
-    apellidos:apellidos.value,
-    documento:documento.value,
-    telefono:telefono.value,
-    correo:correo.value,
-    numero_licencia:licencia.value,
-    categoria_licencia:categoria.value,
-    fecha_vencimiento_licencia:vencimiento.value
+    nombres: document.getElementById('nombres').value,
+    apellidos: document.getElementById('apellidos').value,
+    documento: document.getElementById('documento').value,
+    telefono: document.getElementById('telefono').value,
+    correo: document.getElementById('correo').value,
+    numero_licencia: document.getElementById('licencia').value,
+    categoria_licencia: document.getElementById('categoria').value,
+    fecha_vencimiento_licencia: document.getElementById('vencimiento').value
 });
 
 this.loadConductores(content);
@@ -382,30 +382,37 @@ this.loadConductores(content);
       <input id="modelo">
       <input id="marca">
       <select id="estado">
-      <option>disponible</option>
-      <option>en_ruta</option>
-      <option>mantenimiento</option>
-      <option>inactivo</option>
+      <option>Disponible</option>
+      <option>En ruta</option>
+      <option>Mantenimiento</option>
+      <option>Inactivo</option>
         </select>
       <button>Guardar</button>
 </form>
 `;
 document.getElementById('formVehiculo')
-.addEventListener('submit', async(e)=>{
-e.preventDefault();
-await api.post(
-'vehiculos',
-'/api/vehiculos',
-{
-placa:placa.value,
-tipo_vehiculo:tipo.value,
-capacidad_carga:capacidad.value,
-modelo:modelo.value,
-marca:marca.value,
-estado:estado.value
-});
+.addEventListener('submit', async(e)=>{ e.preventDefault();
+try {
+        const respuesta = await api.post(
+            'vehiculos',
+            '/api/vehiculos',
+            {
+                placa: document.getElementById('placa').value,
+                tipo_vehiculo: document.getElementById('tipo').value,
+                capacidad_carga: document.getElementById('capacidad').value,
+                modelo: document.getElementById('modelo').value,
+                marca: document.getElementById('marca').value,
+                estado: document.getElementById('estado').value
+            }
+        );
+        console.log(respuesta);
+        alert('Vehículo creado correctamente');
+        this.loadVehiculos(content);
+    } catch(error) {
+        console.error(error);
+        alert(error.message);
 
-this.loadVehiculos(content);
+    }
 
 });
 }
