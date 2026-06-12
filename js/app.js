@@ -873,49 +873,49 @@ async editRuta(id){
 }
 
   async viewTravel(id) {
-    const content = document.getElementById('content');
+  const content = document.getElementById('content');
     try {
         const response = await api.get(
             'viajes',
             `/api/viajes/${id}/seguimiento`
         );
-        const viaje = response.data.viaje;
-        const programacion = response.data.programacion;
-        content.innerHTML = `
+        const seguimientos = response.data;
+        let html = `
             <h1>Seguimiento del Viaje</h1>
             <table>
+                <thead>
+                    <tr>
+                        <th>Fecha</th>
+                        <th>Hora</th>
+                        <th>Estado</th>
+                        <th>Novedad</th>
+                    </tr>
+                </thead>
+                <tbody>
+        `;
+        seguimientos.forEach(s => {
+            html += `
                 <tr>
-                    <th>ID Viaje</th>
-                    <td>${viaje.id}</td>
+                    <td>${s.fecha}</td>
+                    <td>${s.hora}</td>
+                    <td>${s.estado}</td>
+                    <td>${s.novedad ?? '-'}</td>
                 </tr>
-                <tr>
-                    <th>ID Programación</th>
-                    <td>${programacion?.id ?? '-'}</td>
-                </tr>
-                <tr>
-                    <th>Estado</th>
-                    <td>${viaje.estado}</td>
-                </tr>
-                <tr>
-                    <th>Fecha</th>
-                    <td>${viaje.fecha ?? '-'}</td>
-                </tr>
-                <tr>
-                    <th>Hora</th>
-                    <td>${viaje.hora ?? '-'}</td>
-                </tr>
-                <tr>
-                    <th>Novedad</th>
-                    <td>${viaje.novedad ?? '-'}</td>
-                </tr>
+            `;
+        });
+        html += `
+                </tbody>
             </table>
             <br>
-            <button class="btn"
+            <button
+                class="btn"
                 onclick="app.loadModule('viajes')">
                 Volver
             </button>
         `;
+        content.innerHTML = html;
     } catch (error) {
+        console.error(error);
         alert(error.message);
     }
 }
