@@ -192,6 +192,7 @@ class App {
                 <th>Fecha</th>
                 <th>Hora</th>
                 <th>Novedad</th>
+                <th>Acciones</th>
               </tr>
             </thead>
             <tbody>
@@ -200,14 +201,14 @@ class App {
           html += `
             <tr>
               <td>${v.id}</td>
-              <td>${v.programacion_id}</td>
+              <td>${v.programacion_viaje_id}</td>
               <td><span class="badge badge-${v.estado.toLowerCase().replace(' ', '-')}">${v.estado}</span></td>
               <td>${v.fecha}</td>
               <td>${v.hora}</td>
               <td>${v.novedad}</td>
               <td>
                 <button class="btn" onclick="app.viewTravel(${v.id})">Ver</button>
-                <button class="btn-success" onclick="app.iniciarViaje(${v.id})">Iniciar</button>
+                <button class="btn-success" onclick="app.iniciarViaje(${v.programacion_viaje_id})">Iniciar</button>
                 <button class="btn-warning" onclick="app.actualizarEstado(${v.id})">Actualizar</button>
                 <button class="btn-info" onclick="app.registrarNovedad(${v.id})">Novedad</button>
                 <button class="btn-danger" onclick="app.finalizarViaje(${v.id})">Finalizar</button>
@@ -229,6 +230,24 @@ class App {
       `;
     }
   }
+
+   async finalizarViaje(id) {
+        console.log("ID viaje:", id);
+        try {
+            const respuesta = await api.patch(
+                'viajes',
+                `/api/viajes/${id}/finalizar`
+            );
+            alert('Viaje finalizado');
+            this.loadViajes(
+                document.getElementById('content')
+            );
+        } catch (error) {
+            console.error(error);
+            alert(error.message);
+        }
+    }
+
   async loadRutas(container) {
   container.innerHTML =
     '<p>⏳ Cargando rutas...</p>';
@@ -368,9 +387,7 @@ this.loadConductores(content);
 
 });
 }
-  editConductor(id) {
-    alert('Editar conductor ' + id);
-  }
+
   showFormVehiculo() {
     const content = document.getElementById('content');
     content.innerHTML = `
@@ -382,10 +399,10 @@ this.loadConductores(content);
       <input id="modelo">
       <input id="marca">
       <select id="estado">
-      <option>Disponible</option>
-      <option>En ruta</option>
-      <option>Mantenimiento</option>
-      <option>Inactivo</option>
+      <option>disponible</option>
+      <option>en_ruta</option>
+      <option>mantenimiento</option>
+      <option>inactivo</option>
         </select>
       <button>Guardar</button>
 </form>
@@ -562,124 +579,115 @@ content.innerHTML = `❌ ${error.message}`;
   }
 }
 
-async editConductor(id){
-  const content =
-  document.getElementById('content');
-  try{
-    const response =
-    await api.get(
-    'conductores',
-    `/api/conductores/${id}`
-  );
-   const conductor = response.data;
-    content.innerHTML = `
-    <h1>Editar Conductor</h1>
-    <form id="formEditarConductor">
-    <input
-    type="text"
-    id="nombres"
-    value="${conductor.nombres}"
-    required>
-    <input
-    type="text"
-    id="apellidos"
-    value="${conductor.apellidos}"
-    required>
-    <input
-    type="text"
-    id="documento"
-    value="${conductor.documento}"
-    required>
-    <input
-    type="text"
-    id="telefono"
-    value="${conductor.telefono}"
-    required>
-    <input
-    type="email"
-    id="correo"
-    value="${conductor.correo}"
-    required>
-    <input
-    type="text"
-    id="licencia"
-    value="${conductor.numero_licencia}"
-    required>
-    <input
-    type="text"
-    id="categoria"
-    value="${conductor.categoria_licencia}"
-    required>
-    <input
-    type="date"
-    id="vencimiento"
-    value="${conductor.fecha_vencimiento_licencia}"
-    required>
-    <select id="estado">
-    <option value="disponible"
-    ${conductor.estado==='disponible'?'selected':''}>
-    Disponible
-    </option>
-    <option value="en_ruta"
-    ${conductor.estado==='en_ruta'?'selected':''}>
-    En Ruta
-    </option>
-    <option value="inactivo"
-    ${conductor.estado==='inactivo'?'selected':''}>
-    Inactivo
-    </option>
-    </select>
-    <button type="submit">
-    Actualizar
-    </button>
-    </form>
-    `;
-    document
-    .getElementById('formEditarConductor')
-    .addEventListener('submit', async(e)=>{
-    e.preventDefault();
-    await api.put(
-    'conductores',
-    `/api/conductores/${id}`,
-  {
-    nombres:nombres.value,
-    apellidos:apellidos.value,
-    documento:documento.value,
-    telefono:telefono.value,
-    correo:correo.value,
-    numero_licencia:licencia.value,
-    categoria_licencia:categoria.value,
-    fecha_vencimiento_licencia:vencimiento.value,
-    estado:estado.value
-}
-  );
-    alert('Conductor actualizado');
-    this.loadConductores(content);
-  });
-    }catch(error){
-      alert(error.message);
-    }
-}
-
-async cambiarEstadoConductor(id){
-    const estado = prompt(
-    'Nuevo estado:\n\ndisponible\nen_ruta\ninactivo'
-  );
-  if(!estado) return;
-  try{
-    await api.patch(
-    'conductores',
-    `/api/conductores/${id}/estado`,
-  {
-  estado
-  }
-  );
-    alert('Estado actualizado');
-    this.loadConductores(
-    document.getElementById('content')
-  );
-    }catch(error){
-      alert(error.message);
+async editConductor(id) {
+    const content = document.getElementById('content');
+    try {
+        const response = await api.get(
+            'conductores',
+            `/api/conductores/${id}`
+        );
+        const conductor = response.data;
+        content.innerHTML = `
+            <h1>Editar Conductor</h1>
+            <form id="formEditarConductor">
+                <input
+                    type="text"
+                    id="nombres"
+                    value="${conductor.nombres || ''}"
+                    required>
+                <input
+                    type="text"
+                    id="apellidos"
+                    value="${conductor.apellidos || ''}"
+                    required>
+                <input
+                    type="text"
+                    id="documento"
+                    value="${conductor.documento || ''}"
+                    required>
+                <input
+                    type="text"
+                    id="telefono"
+                    value="${conductor.telefono || ''}"
+                    required>
+                <input
+                    type="email"
+                    id="correo"
+                    value="${conductor.correo || ''}"
+                    required>
+                <input
+                    type="text"
+                    id="licencia"
+                    value="${conductor.numero_licencia || ''}"
+                    required>
+                <input
+                    type="text"
+                    id="categoria"
+                    value="${conductor.categoria_licencia || ''}"
+                    required>
+                <input
+                    type="date"
+                    id="vencimiento"
+                    value="${conductor.fecha_vencimiento_licencia || ''}"
+                    required>
+                <select id="estado">
+                    <option value="disponible"
+                        ${conductor.estado === 'disponible' ? 'selected' : ''}>
+                        Disponible
+                    </option>
+                    <option value="en_ruta"
+                        ${conductor.estado === 'en_ruta' ? 'selected' : ''}>
+                        En Ruta
+                    </option>
+                    <option value="inactivo"
+                        ${conductor.estado === 'inactivo' ? 'selected' : ''}>
+                        Inactivo
+                    </option>
+                </select>
+                <button type="submit">
+                    Actualizar
+                </button>
+            </form>
+        `;
+        document
+            .getElementById('formEditarConductor')
+            .addEventListener('submit', async (e) => {
+                e.preventDefault();
+                try {
+                    const datos = {
+                        nombres: document.getElementById('nombres').value,
+                        apellidos: document.getElementById('apellidos').value,
+                        documento: document.getElementById('documento').value,
+                        telefono: document.getElementById('telefono').value,
+                        correo: document.getElementById('correo').value,
+                        numero_licencia: document.getElementById('licencia').value,
+                        categoria_licencia: document.getElementById('categoria').value,
+                        fecha_vencimiento_licencia: document.getElementById('vencimiento').value,
+                        estado: document.getElementById('estado').value
+                    };
+                    console.log('Datos enviados:', datos);
+                    const resultado = await api.put(
+                        'conductores',
+                        `/api/conductores/${id}`,
+                        datos
+                    );
+                    console.log('Respuesta:', resultado);
+                    alert('Conductor actualizado correctamente');
+                    this.loadConductores(content);
+                } catch (error) {
+                    console.error(error);
+                    alert(
+                        error.message ||
+                        'Error al actualizar conductor'
+                    );
+                }
+            });
+    } catch (error) {
+        console.error(error);
+        alert(
+            error.message ||
+            'Error al cargar conductor'
+        );
     }
 }
 
@@ -761,10 +769,36 @@ async cambiarEstadoConductor(id){
     }
 }
 
+async cambiarEstadoConductor(id) {
+    const estado = prompt(
+        "Ingrese el nuevo estado:\n\nDisponible\nEn ruta\nInactivo"
+    );
+    if (!estado) return;
+    try {
+        await api.patch(
+            'conductores',
+            `/api/conductores/${id}/estado`,
+            {
+                estado: estado
+            }
+        );
+        alert('Estado actualizado correctamente');
+        this.loadConductores(
+            document.getElementById('content')
+        );
+    } catch (error) {
+        console.error(error);
+        alert(
+            error.message ||
+            'Error al cambiar estado'
+        );
+    }
+}
+
 async cambiarEstadoVehiculo(id){    
     const estado = prompt(
-    'Nuevo estado:\n\ndisponible\nen_ruta\nmantenimiento\ninactivo'
-  );
+'Nuevo estado:\n\ndisponible\nen_ruta\nmantenimiento\ninactivo'
+);
     if(!estado) return;
     try{
       await api.patch(
@@ -838,118 +872,115 @@ async editRuta(id){
   });
 }
 
-  async viewTravel(id){
-    const content =
-    document.getElementById('content');
-    try{
-      const response =
-      await api.get(
-      'viajes',
-      `/api/viajes/${id}/seguimiento`
-    );
-      const seguimientos =
-      response.data;
-      let html = `
-      <h1>Seguimiento Viaje ${id}</h1>
-      <table>
-      <thead>
-      <tr>
-      <th>Fecha</th>
-      <th>Hora</th>
-      <th>Estado</th>
-      <th>Novedad</th>
-      </tr>
-      </thead>
-      <tbody>
-      `;
-      seguimientos.forEach(s=>{
-        html += `
-        <tr>
-        <td>${s.fecha}</td>
-        <td>${s.hora}</td>
-        <td>${s.estado}</td>
-        <td>${s.novedad || '-'}</td>
-        </tr>
+  async viewTravel(id) {
+    const content = document.getElementById('content');
+    try {
+        const response = await api.get(
+            'viajes',
+            `/api/viajes/${id}/seguimiento`
+        );
+        const viaje = response.data.viaje;
+        const programacion = response.data.programacion;
+        content.innerHTML = `
+            <h1>Seguimiento del Viaje</h1>
+            <table>
+                <tr>
+                    <th>ID Viaje</th>
+                    <td>${viaje.id}</td>
+                </tr>
+                <tr>
+                    <th>ID Programación</th>
+                    <td>${programacion?.id ?? '-'}</td>
+                </tr>
+                <tr>
+                    <th>Estado</th>
+                    <td>${viaje.estado}</td>
+                </tr>
+                <tr>
+                    <th>Fecha</th>
+                    <td>${viaje.fecha ?? '-'}</td>
+                </tr>
+                <tr>
+                    <th>Hora</th>
+                    <td>${viaje.hora ?? '-'}</td>
+                </tr>
+                <tr>
+                    <th>Novedad</th>
+                    <td>${viaje.novedad ?? '-'}</td>
+                </tr>
+            </table>
+            <br>
+            <button class="btn"
+                onclick="app.loadModule('viajes')">
+                Volver
+            </button>
         `;
-});
-        html += `
-        </tbody>
-        </table>
-        <button
-        class="btn" onclick="app.loadModule('viajes')">Volver</button>
-        `;
-        content.innerHTML = html;
-    }catch(error){
-      alert(error.message);
-    }
-}
-  async iniciarViaje(id){
-    try{
-    await api.post(
-    'viajes',
-    `/api/viajes/iniciar`,
-    {
-    programacion_viaje_id:id
-    }   
-  );
-    alert('Viaje iniciado');
-    this.loadViajes(
-    document.getElementById('content')
-  );
-    }catch(error){
-      alert(error.message);
-    }
-  }
-  async actualizarEstado(id){
-    const estado = prompt('Nuevo estado:\nprogramado\nen_transito\nretrasado\nfinalizado\ncancelado');
-    if(!estado) return;
-    try{
-      await api.patch(
-      'viajes',
-      `/api/viajes/${id}/estado`,
-    {
-      estado
-    }
-);
-      alert('Estado actualizado');
-      this.loadViajes(
-      document.getElementById('content')
-);
-    }catch(error){
-      alert(error.message);
-    }
-  }
-  async registrarNovedad(id){
-    const novedad = prompt('Ingrese la novedad');
-    if(!novedad) return;
-    try{
-      await api.post(
-      'viajes',
-      `/api/viajes/${id}/novedades`,
-    {
-    novedad
-    }
-);
-      alert('Novedad registrada');
-      }catch(error){
+    } catch (error) {
         alert(error.message);
-      }
-  }
-  async finalizarViaje(id){
-    try{
-      await api.patch(
-      'viajes',
-      `/api/viajes/${id}/finalizar`
-);
-    alert('Viaje finalizado');
-    this.loadViajes(
-    document.getElementById('content')
-);
-    }catch(error){
-      alert(error.message);
     }
-  }
 }
+
+async actualizarEstado(id) {
+    const estado = prompt(
+        'Nuevo estado:\n\nprogramado\nen_transito\nretrasado\nfinalizado\ncancelado'
+    );
+    if (!estado) return;
+    try {
+        await api.patch(
+            'viajes',
+            `/api/viajes/${id}/estado`,
+            {
+                estado: estado.trim().toLowerCase()
+            }
+        );
+        alert('Estado actualizado');
+        this.loadViajes(
+            document.getElementById('content')
+        );
+    } catch(error) {
+        console.error(error);
+        alert(error.message);
+    }
+}
+  async iniciarViaje(programacionId) {
+    try {
+        await api.post(
+            'viajes',
+            '/api/viajes/iniciar',
+            {
+                programacion_viaje_id: programacionId
+            }
+        );
+        alert('Viaje iniciado');
+        this.loadViajes(
+            document.getElementById('content')
+        );
+    } catch (error) {
+        alert(error.message);
+    }
+}
+
+  async registrarNovedad(id) {
+    const novedad = prompt('Ingrese la novedad');
+    if (!novedad) return;
+    try {
+        await api.post(
+            'viajes',
+            `/api/viajes/${id}/novedades`,
+            {
+                novedad: novedad
+            }
+        );
+        alert('Novedad registrada');
+        this.loadViajes(
+            document.getElementById('content')
+        );
+    } catch (error) {
+        alert(error.message);
+    }
+}
+}
+  
   async function logout() {
     const confirmar =confirm('¿Desea cerrar sesión?');
     if(!confirmar) return;
